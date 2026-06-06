@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: rag-postgres
+    environment:
+      POSTGRES_DB: ragdb
+      POSTGRES_USER: raguser
+      POSTGRES_PASSWORD: ragpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - rag-data:/var/lib/postgresql/data
+    networks: [rag-net]
+
+  rag-service:
+    build: ./rag-service
+    container_name: rag-service
+    ports:
+      - "8095:8095"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      - postgres
+    networks: [rag-net]
+
+networks:
+  rag-net:
+    driver: bridge
+
+volumes:
+  rag-data:

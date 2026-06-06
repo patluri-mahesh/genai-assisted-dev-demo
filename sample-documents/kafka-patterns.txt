@@ -1,0 +1,31 @@
+Apache Kafka Patterns and Best Practices
+
+1. Topic Design
+Use the naming convention: domain.entity-events (e.g. order.order-events).
+Create retry topics: order.order-events.retry-1, retry-2.
+Create a DLT: order.order-events.DLT for permanently failed messages.
+Partition count should equal the desired consumer parallelism.
+
+2. Producer Best Practices
+Always set acks=all for durability (waits for all replicas to acknowledge).
+Enable idempotence: enable.idempotence=true prevents duplicate produces.
+Use keys for ordering: messages with the same key go to the same partition.
+This guarantees ordering within a partition for related events.
+
+3. Consumer Best Practices
+Disable auto commit (enable.auto.commit=false) — manage offsets manually.
+Commit only after successful processing to prevent message loss.
+Implement idempotency: check if eventId was already processed.
+This handles at-least-once delivery guarantees.
+
+4. Outbox Pattern
+Problem: if DB write succeeds but Kafka publish fails, event is lost.
+Solution: write to outbox table in same DB transaction as entity.
+A scheduler polls outbox and publishes to Kafka, then marks published.
+This guarantees atomicity between DB and messaging system.
+
+5. Dead Letter Topic (DLT)
+Messages that fail processing after all retries go to the DLT.
+Monitor the DLT with alerts — DLT messages require manual intervention.
+Implement a DLT handler that persists failed events and sends alerts.
+Provide an API to reprocess or discard DLT events.

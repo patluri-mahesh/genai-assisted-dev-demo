@@ -1,0 +1,30 @@
+Microservices Architecture Guide
+
+1. Service Decomposition
+Decompose your monolith by business capability, not technical layer.
+Each service owns its data and exposes a well-defined API.
+Services communicate via REST APIs or asynchronous events (Kafka).
+
+2. Database per Service Pattern
+Each microservice should have its own database schema.
+Never allow direct cross-service database queries.
+Share data through APIs or events, not shared tables.
+This enables independent deployability and technology choice per service.
+
+3. API Gateway Pattern
+An API gateway sits in front of all services.
+It handles: routing, authentication, rate limiting, SSL termination.
+Clients call one endpoint; the gateway routes to the correct service.
+Spring Cloud Gateway is a popular Java implementation.
+
+4. Circuit Breaker Pattern
+When a downstream service is slow or down, fail fast instead of hanging.
+Resilience4j provides circuit breaker, retry, rate limiter, and bulkhead.
+Circuit opens after N failures, pauses calls, then allows a test request.
+This prevents cascading failures across services.
+
+5. Saga Pattern for Distributed Transactions
+Avoid distributed transactions (2PC) — they are fragile and complex.
+Instead, use sagas: a sequence of local transactions linked by events.
+Choreography: services react to events independently.
+Orchestration: a central coordinator manages the saga steps.
